@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>WT Kyorugi Oficial</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#111;
+    color:white;
+    text-align:center;
+    margin:0;
+}
+
+h1{ margin:10px 0; }
+
+.top{
+    font-size:22px;
+    margin:5px;
+}
+
+.scoreboard{
+    display:flex;
+    justify-content:space-around;
+}
+
+.player{
+    width:45%;
+    padding:15px;
+    border-radius:15px;
+}
+
+.red{ background:#c62828; }
+.blue{ background:#1565c0; }
+
+.score{
+    font-size:60px;
+    margin:10px 0;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin:4px 0;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+}
+
+.timer{
+    font-size:55px;
+    margin:10px 0;
+}
+
+.control{
+    width:90%;
+    margin:6px auto;
+    font-size:20px;
+    cursor: pointer;
+}
+
+/* --- Estilização do Botão de Apoio Mercado Pago --- */
+.container-apoio {
+    margin: 25px auto;
+    width: 90%;
+}
+
+.botao-mercado-pago {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #00aae4; /* Azul Mercado Pago */
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.botao-mercado-pago:hover {
+    background-color: #008ec2;
+    transform: translateY(-1px);
+}
+
+.botao-mercado-pago:active {
+    transform: translateY(1px);
+}
+
+.icone-carteira {
+    flex-shrink: 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>KYORUGI WT</h1>
+
+<div class="top">
+Round: <span id="round">1</span>/3 |
+Descanso: <span id="state">LUTA</span>
+</div>
+
+<div class="top">
+Rounds ganhos → 🔴 <span id="redRounds">0</span> x <span id="blueRounds">0</span> 🔵
+</div>
+
+<div class="scoreboard">
+
+<div class="player red">
+<h2>VERMELHO</h2>
+<div id="redScore" class="score">0</div>
+
+<button onclick="addRed(1)">+1 Soco</button>
+<button onclick="addRed(2)">+2 Tronco</button>
+<button onclick="addRed(3)">+3 Cabeça</button>
+<button onclick="addRed(4)">+4 Giro Tronco</button>
+<button onclick="addRed(5)">+5 Giro Cabeça</button>
+<button onclick="gamBlue()">Gam-jeom Azul</button>
+</div>
+
+<div class="player blue">
+<h2>AZUL</h2>
+<div id="blueScore" class="score">0</div>
+
+<button onclick="addBlue(1)">+1 Soco</button>
+<button onclick="addBlue(2)">+2 Tronco</button>
+<button onclick="addBlue(3)">+3 Cabeça</button>
+<button onclick="addBlue(4)">+4 Giro Tronco</button>
+<button onclick="addBlue(5)">+5 Giro Cabeça</button>
+<button onclick="gamRed()">Gam-jeom Vermelho</button>
+</div>
+
+</div>
+
+<div id="timer" class="timer">02:00</div>
+
+<button class="control" onclick="startPause()">▶ Iniciar / Pausar</button>
+<button class="control" onclick="resetFight()">🔄 Nova Luta</button>
+
+<!-- Seção do botão de apoio adicionada aqui -->
+<div class="container-apoio">
+    <a href="https://mpago.la/2mfxucT" target="_blank" class="botao-mercado-pago">
+        <svg class="icone-carteira" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+            <path d="M21 18V19C21 20.1 20.1 21 19 21H5C3.89 21 3 20.1 3 19V5C3 3.9 3.89 3 5 3H19C20.1 3 21 3.9 21 5V6H12C10.9 6 10 6.9 10 8V16C10 17.1 10.9 18 12 18H21ZM12 16H22V8H12V16ZM16 13.5C15.17 13.5 14.5 12.83 14.5 12C14.5 11.17 15.17 10.5 16 10.5C16.83 10.5 17.5 11.17 17.5 12C17.5 12.83 16.83 13.5 16 13.5Z"/>
+        </svg>
+        Apoie o meu Projeto via Mercado Pago
+    </a>
+</div>
+
+<script>
+let red=0, blue=0
+let redRounds=0, blueRounds=0
+
+let currentRound=1
+let fightTime=120
+let restTime=60
+let time=fightTime
+
+let running=false
+let resting=false
+let interval=null
+
+function update(){
+document.getElementById("redScore").innerText=red
+document.getElementById("blueScore").innerText=blue
+document.getElementById("redRounds").innerText=redRounds
+document.getElementById("blueRounds").innerText=blueRounds
+document.getElementById("round").innerText=currentRound
+document.getElementById("state").innerText=resting?"DESCANSO":"LUTA"
+
+let m=Math.floor(time/60).toString().padStart(2,"0")
+let s=(time%60).toString().padStart(2,"0")
+document.getElementById("timer").innerText=m+":"+s
+}
+
+function addRed(p){ if(!resting) red+=p; update() }
+function addBlue(p){ if(!resting) blue+=p; update() }
+
+function gamRed(){ if(!resting) blue+=1; update() }
+function gamBlue(){ if(!resting) red+=1; update() }
+
+function startPause(){
+if(running){
+clearInterval(interval)
+running=false
+}else{
+running=true
+interval=setInterval(tick,1000)
+}
+}
+
+function tick(){
+time--
+if(time<=0){
+if(!resting) endRound()
+else startNextRound()   
+}
+update()
+}
+
+function endRound(){
+if(red>blue) redRounds++
+if(blue>red) blueRounds++
+
+if(redRounds==2 || blueRounds==2 || currentRound==3){
+endFight()
+return
+}
+
+resting=true
+time=restTime
+}
+
+function startNextRound(){
+currentRound++
+red=0
+blue=0
+resting=false
+time=fightTime
+}
+
+function endFight(){
+clearInterval(interval)
+running=false
+
+let winner="EMPATE"
+if(redRounds>blueRounds) winner="VENCEDOR: VERMELHO"
+if(blueRounds>redRounds) winner="VENCEDOR: AZUL"
+
+alert("FIM DA LUTA\n"+winner)
+}
+
+function resetFight(){
+clearInterval(interval)
+running=false
+resting=false
+currentRound=1
+red=0
+blue=0
+redRounds=0
+blueRounds=0
+time=fightTime
+update()
+}
+
+update()
+</script>
+
+</body>
+</html>
